@@ -2,258 +2,168 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Smart Duplicate Finder — Duplicate File Dhoondho</title>
-<meta name="description" content="Local-only duplicate and similar photo finder. No file is uploaded or auto-deleted.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Duplicate Finder — App</title>
+<meta name="description" content="Local-only duplicate and similar photo finder app. No upload, no auto-delete.">
+<meta name="theme-color" content="#0b1020">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Duplicate Finder">
+<link rel="manifest" href='data:application/manifest+json,{"name":"Smart Duplicate Finder","short_name":"DupFinder","display":"standalone","background_color":"%230b1020","theme_color":"%230b1020","start_url":"."}'>
 <style>
-:root{
-  --bg:#0b1020; --bg2:#111936; --card:rgba(255,255,255,.075); --card2:rgba(255,255,255,.11);
-  --line:rgba(255,255,255,.14); --text:#f5f7ff; --muted:#aeb9d6; --cyan:#22d3ee; --green:#34d399;
-  --amber:#fbbf24; --red:#fb7185; --violet:#a78bfa; --radius:20px;
-  --shadow:0 18px 50px rgba(0,0,0,.35);
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0; color:var(--text); font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  background:
-    radial-gradient(900px 500px at 15% -10%,rgba(34,211,238,.28),transparent 60%),
-    radial-gradient(800px 500px at 90% 0%,rgba(167,139,250,.25),transparent 60%),
-    linear-gradient(160deg,var(--bg),var(--bg2) 55%,#0a1428);
-  min-height:100vh;
-}
-a{color:var(--cyan)}
-.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 90px}
-header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin:8px 0 18px}
-.logo{display:flex;gap:14px;align-items:center}
-.logoMark{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:30px;
-  background:linear-gradient(135deg,var(--cyan),var(--violet));box-shadow:var(--shadow)}
-h1{margin:0;font-size:clamp(28px,5vw,46px);line-height:1.05;letter-spacing:-.02em}
-.sub{color:var(--muted);margin-top:7px;font-size:16px;line-height:1.5;max-width:720px}
-.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);
-  padding:9px 13px;border-radius:999px;color:#dff7ff;font-weight:700;font-size:13px}
-.hero,.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(10px)}
-.hero{padding:22px}
-.drop{
-  border:2px dashed rgba(34,211,238,.55);border-radius:18px;padding:28px 18px;text-align:center;
-  background:rgba(34,211,238,.06);transition:.2s;
-}
-.drop.drag{background:rgba(34,211,238,.16);border-color:var(--cyan);transform:scale(1.005)}
-.drop h2{margin:4px 0 8px;font-size:clamp(22px,4vw,32px)}
-.drop p{color:var(--muted);line-height:1.6;margin:0 auto 18px;max-width:760px}
-.btnRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-button,.btn{
-  appearance:none;border:0;border-radius:14px;padding:13px 18px;font:inherit;font-weight:800;cursor:pointer;
-  background:linear-gradient(135deg,var(--cyan),#38bdf8);color:#06202b;transition:.15s;text-decoration:none;display:inline-block;
-}
-button:hover,.btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
-button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+:root{--bg:#0b1020;--bg2:#111936;--card:rgba(255,255,255,.075);--line:rgba(255,255,255,.14);--text:#f5f7ff;--muted:#aeb9d6;--cyan:#22d3ee;--green:#34d399;--amber:#fbbf24;--red:#fb7185;--violet:#a78bfa;--radius:20px;--shadow:0 18px 50px rgba(0,0,0,.35)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(900px 500px at 15% -10%,rgba(34,211,238,.28),transparent 60%),radial-gradient(800px 500px at 90% 0%,rgba(167,139,250,.25),transparent 60%),linear-gradient(160deg,var(--bg),var(--bg2) 55%,#0a1428);min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 120px}
+.screen{display:none;animation:fade .35s ease}.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#screen-splash{min-height:92vh;place-items:center;text-align:center}
+#screen-splash.active{display:grid}
+.splashLogo{width:110px;height:110px;border-radius:32px;display:grid;place-items:center;font-size:58px;background:linear-gradient(135deg,var(--cyan),var(--violet));box-shadow:var(--shadow);margin:0 auto 18px;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+h1{margin:0;font-size:clamp(30px,6vw,48px);line-height:1.05}
+.sub{color:var(--muted);line-height:1.6;margin:10px auto;max-width:680px}
+.pill{display:inline-flex;gap:7px;border:1px solid var(--line);background:var(--card);padding:9px 13px;border-radius:999px;font-weight:700;font-size:13px}
+.card,.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.hero{padding:22px;margin-top:18px;text-align:center}
+.ringWrap{position:relative;width:170px;height:170px;margin:8px auto}
+.ringWrap svg{transform:rotate(-90deg)}
+.ringBg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:14}
+.ringFill{fill:none;stroke:url(#grad);stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.ringCenter{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px}
+.ringCenter b{font-size:27px}.ringCenter span{color:var(--muted);font-size:12px;line-height:1.4}
+.catGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0}
+.catCard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 8px;display:grid;gap:3px;text-align:center}
+.catCard span{color:var(--muted);font-size:12px}.catIcon{font-size:28px}
+button{appearance:none;border:0;border-radius:14px;padding:13px 18px;font:inherit;font-weight:800;cursor:pointer;background:linear-gradient(135deg,var(--cyan),#38bdf8);color:#06202b;transition:.15s}
+button:hover{transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed}
 button.secondary{background:rgba(255,255,255,.12);color:var(--text);border:1px solid var(--line)}
-button.green{background:linear-gradient(135deg,var(--green),#2dd4bf);color:#052e22}
 button.warn{background:linear-gradient(135deg,var(--amber),#fb923c);color:#3a2400}
 button.danger{background:rgba(251,113,133,.16);color:#fecdd3;border:1px solid rgba(251,113,133,.45)}
 button.small{padding:9px 12px;border-radius:11px;font-size:14px}
-input[type=file]{display:none}
-.note{margin-top:16px;border:1px solid rgba(52,211,153,.35);background:rgba(52,211,153,.09);
-  border-radius:16px;padding:14px 16px;line-height:1.65;color:#d1fae5}
+.bigScan{width:min(420px,100%);padding:20px;font-size:22px;border-radius:20px;background:linear-gradient(135deg,var(--green),var(--cyan));color:#04241c;box-shadow:0 16px 40px rgba(52,211,153,.35)}
+.btnRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.note{margin-top:16px;border:1px solid rgba(52,211,153,.35);background:rgba(52,211,153,.09);border-radius:16px;padding:14px 16px;line-height:1.65;color:#d1fae5;text-align:left}
 .note.amber{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.09);color:#fef3c7}
-.progressWrap{display:none;margin-top:18px}
-.progressTop{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-bottom:8px}
-.progress{height:14px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden}
-.bar{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:999px;transition:width .2s}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
-.stat{padding:18px}
-.stat .label{color:var(--muted);font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
-.stat .value{font-size:clamp(25px,4vw,38px);font-weight:900;margin-top:6px;letter-spacing:-.02em}
-.stat .hint{color:var(--muted);font-size:13px;margin-top:5px;line-height:1.45}
-.section{margin-top:18px;padding:20px}
-.sectionHead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px}
-.section h2{margin:0;font-size:25px}
-.section .desc{color:var(--muted);line-height:1.55;margin-top:6px;max-width:820px}
+.drop{border:2px dashed rgba(34,211,238,.55);border-radius:18px;padding:28px 18px;text-align:center;background:rgba(34,211,238,.06)}
+.drop.drag{background:rgba(34,211,238,.16)}
+input[type=file]{display:none}
+.radar{width:190px;height:190px;border-radius:50%;margin:18px auto;position:relative;overflow:hidden;border:2px solid rgba(34,211,238,.5);background:radial-gradient(circle,rgba(34,211,238,.12),transparent 65%),repeating-radial-gradient(circle,transparent 0 30px,rgba(34,211,238,.18) 31px 32px)}
+.radar:before{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,rgba(52,211,153,.55),transparent 70deg);animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.radar b{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;z-index:1}
+.liveCounts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.liveCounts span{background:rgba(255,255,255,.09);border:1px solid var(--line);padding:8px 11px;border-radius:999px;font-size:13px;font-weight:700}
+.progressWrap{display:none;margin-top:18px}.progressTop{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-bottom:8px;gap:10px;flex-wrap:wrap}
+.progress{height:14px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.stat{padding:18px}.stat .label{color:var(--muted);font-size:12px;font-weight:800;text-transform:uppercase}.stat .value{font-size:clamp(24px,4vw,36px);font-weight:900;margin-top:6px}.stat .hint{color:var(--muted);font-size:13px;margin-top:5px;line-height:1.45}
+.section{margin-top:18px;padding:20px}.sectionHead{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}.section h2{margin:0}.desc{color:var(--muted);line-height:1.55;margin-top:6px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 12px;position:sticky;top:0;z-index:5;background:rgba(11,16,32,.88);backdrop-filter:blur(10px)}
+.tabBtn{flex:1;white-space:nowrap;background:rgba(255,255,255,.09);color:var(--text);border:1px solid var(--line)}
+.tabBtn.active{background:linear-gradient(135deg,var(--cyan),var(--green));color:#04241c}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}.chip{background:rgba(255,255,255,.09);color:var(--text);border:1px solid var(--line);padding:9px 13px;border-radius:999px;font-size:14px}.chip.active{background:var(--cyan);color:#06202b}
 .catRow{display:grid;grid-template-columns:150px 1fr 130px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
-.catRow:last-child{border-bottom:0}
-.catName{font-weight:800}
-.catBar{height:12px;background:rgba(255,255,255,.09);border-radius:999px;overflow:hidden}
-.catFill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--violet))}
-.catMeta{text-align:right;color:var(--muted);font-size:14px}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
-.chip{background:rgba(255,255,255,.09);color:var(--text);border:1px solid var(--line);padding:9px 13px;border-radius:999px;font-size:14px}
-.chip.active{background:var(--cyan);color:#06202b;border-color:transparent}
-.group{border:1px solid var(--line);background:rgba(255,255,255,.055);border-radius:18px;padding:16px;margin:14px 0}
-.groupHead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
-.groupTitle{font-weight:900;font-size:18px;word-break:break-word}
-.badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
-.badge{font-size:12px;font-weight:900;padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.1);color:#e0f2fe}
-.badge.exact{background:rgba(52,211,153,.16);color:#a7f3d0}
-.badge.similar{background:rgba(167,139,250,.18);color:#ddd6fe}
-.badge.save{background:rgba(251,191,36,.16);color:#fde68a}
-.fileList{display:grid;gap:10px;margin-top:14px}
-.fileItem{display:grid;grid-template-columns:auto 76px 1fr auto;gap:12px;align-items:center;
-  background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:10px}
-.fileItem.keep{border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.07)}
-.fileItem.selected{border-color:rgba(251,191,36,.55)}
-.thumb{width:76px;height:76px;border-radius:13px;object-fit:cover;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:32px;overflow:hidden}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.fileName{font-weight:850;word-break:break-word;line-height:1.35}
-.filePath{color:var(--muted);font-size:13px;word-break:break-all;line-height:1.45;margin-top:3px}
-.fileMeta{color:var(--muted);font-size:13px;margin-top:5px}
-.keepTag{display:inline-block;margin-top:7px;background:rgba(52,211,153,.18);color:#a7f3d0;
-  padding:5px 8px;border-radius:999px;font-size:12px;font-weight:900}
-.checkWrap{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;white-space:nowrap}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--amber);cursor:pointer}
-table{width:100%;border-collapse:collapse;overflow:hidden}
-th,td{text-align:left;padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
-th{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
-td{line-height:1.45}
+.catBar{height:12px;background:rgba(255,255,255,.09);border-radius:999px;overflow:hidden}.catFill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet))}.catMeta{text-align:right;color:var(--muted);font-size:14px}
+.group{border:1px solid var(--line);background:rgba(255,255,255,.055);border-radius:18px;padding:16px;margin:14px 0}.groupTitle{font-weight:900;font-size:18px;word-break:break-word}
+.badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.badge{font-size:12px;font-weight:900;padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.1)}.badge.exact{background:rgba(52,211,153,.16);color:#a7f3d0}.badge.similar{background:rgba(167,139,250,.18);color:#ddd6fe}.badge.save{background:rgba(251,191,36,.16);color:#fde68a}
+.fileList{display:grid;gap:10px;margin-top:14px}.fileItem{display:grid;grid-template-columns:auto 76px 1fr auto;gap:12px;align-items:center;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:10px}
+.fileItem.keep{border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.07)}.fileItem.selected{border-color:rgba(251,191,36,.55)}
+.thumb{width:76px;height:76px;border-radius:13px;object-fit:cover;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:32px;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:cover}
+.fileName{font-weight:850;word-break:break-word}.filePath{color:var(--muted);font-size:13px;word-break:break-all;margin-top:3px}.fileMeta{color:var(--muted);font-size:13px;margin-top:5px}
+.keepTag{display:inline-block;margin-top:7px;background:rgba(52,211,153,.18);color:#a7f3d0;padding:5px 8px;border-radius:999px;font-size:12px;font-weight:900}
+.checkWrap{font-weight:800;font-size:14px}input[type=checkbox]{width:24px;height:24px;accent-color:var(--amber)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.08)}th{color:var(--muted);font-size:13px;text-transform:uppercase}
 .empty{border:1px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--muted);line-height:1.6}
-.stickyBar{
-  position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:20;width:min(1120px,calc(100% - 24px));
-  background:rgba(10,16,34,.92);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
-  padding:12px 14px;display:none;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;backdrop-filter:blur(14px)
-}
-.stickyBar.show{display:flex}
-.footer{color:var(--muted);text-align:center;line-height:1.65;margin-top:26px;font-size:14px}
-.hidden{display:none!important}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:#bae6fd;word-break:break-all}
-@media(max-width:850px){
-  .grid{grid-template-columns:repeat(2,1fr)}
-  .fileItem{grid-template-columns:auto 62px 1fr}
-  .checkWrap{grid-column:1/-1;justify-content:flex-start;padding-left:2px}
-  .thumb{width:62px;height:62px}
-  .catRow{grid-template-columns:105px 1fr 95px}
-  table thead{display:none}
-  table,tr,td{display:block;width:100%}
-  tr{border-bottom:1px solid rgba(255,255,255,.1);padding:8px 0}
-  td{border:0;padding:5px 2px}
-}
-@media(max-width:520px){
-  .wrap{padding:16px 12px 110px}
-  .grid{grid-template-columns:1fr 1fr;gap:10px}
-  .stat{padding:14px}
-  .hero,.section{padding:16px}
-  .catRow{grid-template-columns:92px 1fr 82px;font-size:14px}
-  .btnRow button{width:100%}
-}
+.stickyBar{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:20;width:min(940px,calc(100% - 24px));background:rgba(10,16,34,.94);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:none;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.stickyBar.show{display:flex}.hidden{display:none!important}.mono{font-family:ui-monospace,monospace;font-size:12px;color:#bae6fd;word-break:break-all}
+.bottomNav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:30;width:min(620px,calc(100% - 20px));display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:rgba(10,16,34,.94);border:1px solid var(--line);border-radius:22px;padding:8px;backdrop-filter:blur(14px);box-shadow:var(--shadow)}
+.navBtn{background:transparent;color:var(--muted);border-radius:16px;padding:9px 4px;font-size:13px;display:grid;gap:2px;place-items:center}
+.navBtn span{font-size:21px}.navBtn.active{background:linear-gradient(135deg,rgba(34,211,238,.25),rgba(52,211,153,.25));color:#fff}
+.appHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}.catGrid{grid-template-columns:repeat(3,1fr)}.fileItem{grid-template-columns:auto 60px 1fr}.checkWrap{grid-column:1/-1}.thumb{width:60px;height:60px}.catRow{grid-template-columns:100px 1fr 90px}table thead{display:none}table,tr,td{display:block;width:100%}tr{border-bottom:1px solid rgba(255,255,255,.1);padding:8px 0}td{border:0;padding:5px 2px}.btnRow button{flex:1}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="logo">
-      <div class="logoMark">🧹</div>
-      <div>
-        <h1>Smart Duplicate Finder</h1>
-        <div class="sub">Duplicate photo, video, audio aur documents dhoondho. Kitni storage bachegi, pehle dekho — delete ka faisla hamesha tumhara.</div>
-      </div>
-    </div>
-    <div class="pill">🔒 100% Local • No Upload • No Auto-Delete</div>
-  </header>
 
-  <section class="hero">
+<section class="screen active" id="screen-splash">
+  <div><div class="splashLogo">🧹</div><h1>Smart Duplicate Finder</h1>
+  <p class="sub">Duplicate aur milti-julti photo dhoondho.<br>System dikhayega, delete tum karoge.</p>
+  <div class="pill">🔒 100% Local • No Upload • No Auto-Delete</div></div>
+</section>
+
+<section class="screen" id="screen-home">
+  <div class="appHead"><div><h1>Namaste 👋</h1><p class="sub" style="margin:6px 0">Storage saaf karne ke liye taiyaar ho?</p></div><div class="pill">🔒 Local Only</div></div>
+  <div class="hero">
+    <div class="ringWrap">
+      <svg width="170" height="170" viewBox="0 0 170 170"><defs><linearGradient id="grad"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#34d399"/></linearGradient></defs>
+      <circle class="ringBg" cx="85" cy="85" r="54"/><circle class="ringFill" id="ringFill" cx="85" cy="85" r="54"/></svg>
+      <div class="ringCenter"><b id="ringText">0 B</b><span id="ringSub">scan ke baad bachne wali jagah dikhegi</span></div>
+    </div>
+    <p class="sub" id="homeSummary">Abhi scan nahi hua. Neeche SCAN dabao aur folder chuno.</p>
+    <button class="bigScan" id="bigScanBtn" type="button">🔍 SCAN KARO</button>
+    <div class="btnRow"><button class="secondary" id="homeDemoBtn" type="button">▶ Demo dekho</button></div>
+  </div>
+  <div class="catGrid" id="homeCats">
+    <div class="catCard"><div class="catIcon">📷</div><b>Photo</b><span>—</span></div>
+    <div class="catCard"><div class="catIcon">🎬</div><b>Video</b><span>—</span></div>
+    <div class="catCard"><div class="catIcon">🎵</div><b>Audio</b><span>—</span></div>
+    <div class="catCard"><div class="catIcon">📄</div><b>Document</b><span>—</span></div>
+    <div class="catCard"><div class="catIcon">📦</div><b>Other</b><span>—</span></div>
+  </div>
+  <div class="note"><b>Privacy pakki:</b> Scan browser ke andar hota hai. Koi photo/document server par nahi jata. Ye app khud kuch delete nahi karta.</div>
+  <div class="note amber"><b>Web limit:</b> Browser files delete nahi kar sakta. Cleanup List download karke File Manager/Gallery se khud delete karna hoga.</div>
+</section>
+
+<section class="screen" id="screen-scan">
+  <h1>Scan karo 🔍</h1><p class="sub">Folder ya files chuno. Sirf wahi files padhi jayengi jo tum doge.</p>
+  <div class="hero">
     <div class="drop" id="dropZone">
-      <div style="font-size:46px">📁</div>
-      <h2>Folder ya files chuno / Choose folder or files</h2>
-      <p>
-        Phone ya laptop se ek folder select karo. Browser sirf wahi files padhega jo tum doge.
-        Koi file internet par upload nahi hogi. / Nothing is uploaded anywhere.
-      </p>
+      <div style="font-size:46px">📁</div><h2>Folder ya files chuno</h2>
+      <p class="sub">Ya yahan drag &amp; drop kar do. Bade folder me thoda time lagega.</p>
       <div class="btnRow">
         <button id="folderBtn" type="button">📂 Folder chuno</button>
         <button id="filesBtn" type="button" class="secondary">🗂️ Files chuno</button>
-        <button id="demoBtn" type="button" class="secondary">▶ Demo dekho</button>
+        <button id="demoBtn" type="button" class="secondary">▶ Demo</button>
       </div>
-      <p style="margin:14px auto 0;font-size:13px">Ya files yahan drag &amp; drop kar do. Bade folder me thoda time lag sakta hai.</p>
       <input id="folderInput" type="file" webkitdirectory directory multiple>
       <input id="filesInput" type="file" multiple>
     </div>
-
-    <div class="note">
-      <b>Privacy pakki:</b> Scan tumhare browser ke andar hota hai. Photo/document kisi server par nahi jata.
-      Ye web version khud koi file delete nahi karta.
-    </div>
-    <div class="note amber">
-      <b>Web version ki limit:</b> Browser ko phone/laptop ki files delete karne ki permission nahi hoti.
-      Isliye yahan tum extra copies select karke <b>Cleanup List download</b> kar sakte ho, phir File Manager/Gallery me jaakar khud delete karna hoga.
-      Android app version me permission ke saath trash/delete milega.
-    </div>
-
     <div class="progressWrap" id="progressWrap">
-      <div class="progressTop">
-        <span id="progressText">Scan shuru ho raha hai…</span>
-        <span id="progressPct">0%</span>
-      </div>
+      <div class="radar"><b id="radarPct">0%</b></div>
+      <div class="liveCounts" id="liveCounts"></div>
+      <div class="progressTop"><span id="progressText">Scan shuru ho raha hai…</span><span id="progressPct">0%</span></div>
       <div class="progress"><div class="bar" id="progressBar"></div></div>
-      <div class="btnRow" style="justify-content:flex-start;margin-top:12px">
-        <button id="cancelBtn" type="button" class="danger small">Scan roko / Cancel</button>
-      </div>
+      <div class="btnRow"><button id="cancelBtn" type="button" class="danger">Scan roko / Cancel</button></div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section id="results" class="hidden">
-    <div class="grid">
-      <div class="card stat">
-        <div class="label">Total Files</div>
-        <div class="value" id="statFiles">0</div>
-        <div class="hint" id="statFilesHint">Scan ki gayi files</div>
-      </div>
-      <div class="card stat">
-        <div class="label">Total Size</div>
-        <div class="value" id="statSize">0 B</div>
-        <div class="hint">Chuni hui files ka kul size</div>
-      </div>
-      <div class="card stat">
-        <div class="label">Duplicate Groups</div>
-        <div class="value" id="statGroups">0</div>
-        <div class="hint" id="statGroupsHint">Exact + similar groups</div>
-      </div>
-      <div class="card stat">
-        <div class="label">Storage Bach Sakti Hai</div>
-        <div class="value" id="statRecoverable" style="color:var(--green)">0 B</div>
-        <div class="hint">Har exact group me 1 copy rakhne par estimate</div>
-      </div>
-    </div>
+<section class="screen" id="screen-results">
+  <h1>Results 📋</h1>
+  <div class="grid">
+    <div class="card stat"><div class="label">Total Files</div><div class="value" id="statFiles">0</div><div class="hint" id="statFilesHint"></div></div>
+    <div class="card stat"><div class="label">Total Size</div><div class="value" id="statSize">0 B</div><div class="hint">Kul size</div></div>
+    <div class="card stat"><div class="label">Groups</div><div class="value" id="statGroups">0</div><div class="hint" id="statGroupsHint"></div></div>
+    <div class="card stat"><div class="label">Bach Sakta Hai</div><div class="value" id="statRecoverable" style="color:var(--green)">0 B</div><div class="hint">1 copy rakhne par</div></div>
+  </div>
+  <div class="tabs">
+    <button class="tabBtn active" data-tab="exact" type="button">✅ Exact</button>
+    <button class="tabBtn" data-tab="similar" type="button">👀 Similar</button>
+    <button class="tabBtn" data-tab="large" type="button">🐘 Badi Files</button>
+    <button class="tabBtn" data-tab="report" type="button">📊 Report</button>
+  </div>
 
-    <section class="card section" id="scanSummaryCard">
-      <div class="sectionHead"><div>
-        <h2>🔍 Scan Summary — kya check hua</h2>
-        <div class="desc" id="scanSummary">Scan ke baad yahan pura hisaab dikhega.</div>
-      </div></div>
-      <div class="note" style="margin-top:0">
-        <b>Exact copy</b> matlab file andar se 100% same (fingerprint same).<br>
-        <b>Milti-julti photo</b> matlab dikhne me ek jaisi, lekin size/quality/crop alag ho sakta hai — ye exact copy nahi hoti, isliye khud dekh kar faisla karo. Similarity % jitna zyada, photo utni zyada milti-julti.
-      </div>
-    </section>
-
+  <div id="tabGroups">
     <section class="card section">
-      <div class="sectionHead">
-        <div>
-          <h2>📊 Storage Report</h2>
-          <div class="desc">Category-wise size. Sabse zyada jagah kahan ja rahi hai, yahan saaf dikhega.</div>
-        </div>
-        <button id="reportBtn" type="button" class="secondary small">Report download karo</button>
-      </div>
-      <div id="categoryReport"></div>
-    </section>
-
-    <section class="card section">
-      <div class="sectionHead">
-        <div>
-          <h2>👯 Duplicate Groups</h2>
-          <div class="desc">
-            <b>Exact duplicate</b> = SHA-256 fingerprint bilkul same, matlab file andar se 100% ek jaisi.
-            <b>Similar photo</b> = dikhne me milti-julti, lekin exact same nahi — inhe khud dekh kar faisla karo.
-            Har group me ek <b>KEEP</b> copy suggest ki hai; extra copies cleanup list ke liye select kar sakte ho.
-          </div>
-        </div>
-        <div class="btnRow" style="justify-content:flex-end">
-          <button id="selectExtraBtn" type="button" class="secondary small">Extra copies select karo</button>
-          <button id="clearSelectBtn" type="button" class="secondary small">Selection saaf karo</button>
-        </div>
-      </div>
+      <div class="sectionHead"><div><h2>👯 Duplicate Groups</h2>
+      <div class="desc"><b>Exact</b> = 100% same fingerprint. <b>Similar</b> = dikhne me milti-julti, khud dekho. Ek <b>KEEP</b> copy suggest hai.</div></div>
+      <div class="btnRow" style="margin:0"><button id="selectExtraBtn" class="secondary small" type="button">Extra select</button><button id="clearSelectBtn" class="secondary small" type="button">Selection saaf</button></div></div>
       <div class="filters" id="filters">
-        <button class="chip active" data-filter="all" type="button">Sab / All</button>
-        <button class="chip" data-filter="exact" type="button">Exact Duplicate</button>
-        <button class="chip" data-filter="similar" type="button">Similar Photo</button>
+        <button class="chip" data-filter="all" type="button">Sab</button>
+        <button class="chip active" data-filter="exact" type="button">Exact</button>
+        <button class="chip" data-filter="similar" type="button">Similar</button>
         <button class="chip" data-filter="photo" type="button">📷 Photo</button>
         <button class="chip" data-filter="video" type="button">🎬 Video</button>
         <button class="chip" data-filter="audio" type="button">🎵 Audio</button>
@@ -262,36 +172,54 @@ td{line-height:1.45}
       </div>
       <div id="groups"></div>
     </section>
-
-    <section class="card section">
-      <div class="sectionHead">
-        <div>
-          <h2>🐘 Sabse Badi Files / Large Files</h2>
-          <div class="desc">Storage khaane wali top files. Duplicate na bhi ho, toh bhi review karne layak hain.</div>
-        </div>
-      </div>
-      <div id="largeFiles"></div>
-    </section>
-  </section>
-
-  <div class="footer">
-    <b>Rule simple hai:</b> System dhoondhega aur dikhayega, delete tum karoge.<br>
-    Scan transparently • Detect accurately • Show clearly • Delete only with permission
   </div>
+
+  <div id="tabLarge" class="hidden">
+    <section class="card section"><h2>🐘 Sabse Badi Files</h2><p class="desc">Storage khaane wali top 20 files.</p><div id="largeFiles"></div></section>
+  </div>
+
+  <div id="tabReport" class="hidden">
+    <section class="card section"><h2>🔍 Scan Summary</h2><div class="desc" id="scanSummary"></div>
+      <div class="note"><b>Exact copy</b> = andar se 100% same.<br><b>Milti-julti</b> = dikhne me ek jaisi, size/quality/crop alag ho sakta hai.</div>
+    </section>
+    <section class="card section"><div class="sectionHead"><div><h2>📊 Storage Report</h2><div class="desc">Category-wise size.</div></div>
+      <button id="reportBtn" class="secondary small" type="button">Report download</button></div>
+      <div id="categoryReport"></div>
+    </section>
+  </div>
+</section>
+
+<section class="screen" id="screen-cleanup">
+  <h1>Cleanup Summary 🧹</h1>
+  <p class="sub">Ye sirf list hai — kuch delete nahi hua. List download karke khud delete karo, har group me ek KEEP copy rakho.</p>
+  <div id="cleanupSummary"></div>
+  <div class="btnRow">
+    <button id="downloadListBtn2" class="warn" type="button">⬇ Cleanup List</button>
+    <button id="downloadCsvBtn2" class="secondary" type="button">CSV</button>
+    <button id="backResultsBtn" class="secondary" type="button">← Results</button>
+  </div>
+</section>
+
 </div>
 
 <div class="stickyBar" id="stickyBar">
-  <div>
-    <b id="selectedSummary">0 files select</b>
-    <div style="color:var(--muted);font-size:13px">Web version delete nahi karega — list download karke khud delete karo.</div>
-  </div>
-  <div class="btnRow">
-    <button id="downloadListBtn" type="button" class="warn">⬇ Cleanup List Download</button>
-    <button id="downloadCsvBtn" type="button" class="secondary">CSV</button>
+  <div><b id="selectedSummary">0 files select</b><div style="color:var(--muted);font-size:13px">Delete khud karna hoga — list download karo.</div></div>
+  <div class="btnRow" style="margin:0">
+    <button id="summaryBtn" class="secondary" type="button">Summary</button>
+    <button id="downloadListBtn" class="warn" type="button">⬇ Cleanup List</button>
+    <button id="downloadCsvBtn" class="secondary" type="button">CSV</button>
   </div>
 </div>
 
+<nav class="bottomNav">
+  <button class="navBtn" data-screen="home" type="button"><span>🏠</span>Home</button>
+  <button class="navBtn" data-screen="scan" type="button"><span>🔍</span>Scan</button>
+  <button class="navBtn" data-screen="results" type="button"><span>📋</span>Results</button>
+  <button class="navBtn" data-screen="report" type="button"><span>📊</span>Report</button>
+</nav>
+
 <script>
+
 'use strict';
 
 /* ---------- SHA-256 (incremental, taaki badi file bhi memory full kiye bina hash ho) ---------- */
@@ -422,8 +350,28 @@ let cancelScan = false;
 let objectUrls = [];
 let scanStats = {files:0,photos:0,hashed:0,similarChecked:0,decodeFailed:0,exactCandidates:0};
 
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('active', el.id==='screen-'+name));
+  document.querySelectorAll('.navBtn').forEach(b=>b.classList.toggle('active', b.dataset.screen===name));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(name==='cleanup') renderCleanupSummary();
+  if(typeof renderSelectionBar==='function' && items.length) renderSelectionBar();
+}
+let activeTab='exact';
+function setTab(tab){
+  activeTab=tab;
+  document.querySelectorAll('.tabBtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  $('tabGroups').classList.toggle('hidden',!(tab==='exact'||tab==='similar'));
+  $('tabLarge').classList.toggle('hidden',tab!=='large');
+  $('tabReport').classList.toggle('hidden',tab!=='report');
+  if(tab==='exact'||tab==='similar'){ activeFilter=tab; renderGroups(); }
+}
 function setProgress(pct, text){
+  showScreen('scan');
   $('progressWrap').style.display = 'block';
+  const ring=$('radarPct'); if(ring) ring.textContent=Math.round(pct)+'%';
+  const lc=$('liveCounts');
+  if(lc) lc.innerHTML='<span>📁 '+scanStats.files+' files</span><span>📷 '+scanStats.photos+' photos</span><span>🔎 '+scanStats.exactCandidates+' exact check</span><span>👀 '+scanStats.similarChecked+' similar check</span>';
   $('progressBar').style.width = Math.max(0,Math.min(100,pct)) + '%';
   $('progressPct').textContent = Math.round(pct) + '%';
   if(text) $('progressText').textContent = text;
@@ -668,8 +616,8 @@ async function scanFiles(fileList){
 
     setProgress(100, 'Scan pura ho gaya ✅');
     renderAll();
-    $('results').classList.remove('hidden');
-    $('results').scrollIntoView({behavior:'smooth', block:'start'});
+    setTab(exactGroups.length?'exact':'similar');
+    setTimeout(()=>showScreen('results'),450);
   }catch(e){
     if(e.message === 'cancelled'){
       setProgress(0, 'Scan rok diya gaya. Dobara folder chuno jab ready ho.');
@@ -709,6 +657,18 @@ function renderAll(){
   renderGroups();
   renderLargeFiles();
   renderSelectionBar();
+  // Home dashboard ring + category cards
+  const pct = totalSize ? Math.min(100,(recoverable/totalSize)*100) : 0;
+  const circ = 2*Math.PI*54;
+  const ringEl=$('ringFill'); if(ringEl){ ringEl.style.strokeDasharray=circ; ringEl.style.strokeDashoffset=circ*(1-pct/100); }
+  if($('ringText')) $('ringText').textContent=fmtBytes(recoverable);
+  if($('ringSub')) $('ringSub').textContent='bach sakta hai • kul '+fmtBytes(totalSize);
+  if($('homeSummary')) $('homeSummary').innerHTML='Aakhri scan: <b>'+items.length+'</b> files • <b>'+exactGroups.length+'</b> exact groups • <b>'+similarGroups.length+'</b> similar groups • <b>'+fmtBytes(recoverable)+'</b> bach sakta hai';
+  if($('homeCats')) $('homeCats').innerHTML=Object.keys(CATEGORIES).map(key=>{
+    const list=items.filter(it=>it.category===key); const size=list.reduce((a,it)=>a+it.size,0);
+    return '<div class="catCard"><div class="catIcon">'+iconOf(key)+'</div><b>'+CATEGORIES[key].label.replace(/^\S+\s/,'')+'</b><span>'+list.length+' files</span><span>'+fmtBytes(size)+'</span></div>';
+  }).join('');
+  renderCleanupSummary();
 }
 
 function renderCategoryReport(totalSize){
@@ -833,11 +793,22 @@ function renderSelectionBar(){
   const size = list.reduce((s,it)=>s+it.size,0);
   $('selectedSummary').textContent =
     list.length + ' files select • ' + fmtBytes(size) + ' jagah khaali ho sakti hai';
-  $('stickyBar').classList.toggle('show', items.length > 0);
+  $('stickyBar').classList.toggle('show', items.length > 0 && document.querySelector('#screen-results.active'));
   $('downloadListBtn').disabled = list.length === 0;
   $('downloadCsvBtn').disabled = list.length === 0;
 }
 
+function renderCleanupSummary(){
+  const el=$('cleanupSummary'); if(!el) return;
+  const list=selectedItems(); const size=list.reduce((s,it)=>s+it.size,0);
+  if(!items.length){ el.innerHTML='<div class="empty">Pehle scan karo, phir yahan cleanup summary dikhegi.</div>'; return; }
+  el.innerHTML='<div class="grid"><div class="card stat"><div class="label">Select Files</div><div class="value">'+list.length+'</div><div class="hint">Cleanup list ke liye</div></div>'
+    +'<div class="card stat"><div class="label">Jagah Khali Hogi</div><div class="value" style="color:var(--green)">'+fmtBytes(size)+'</div><div class="hint">Khud delete karne par</div></div></div>'
+    +(list.length? '<div class="fileList">'+list.map(it=>'<div class="fileItem"><div class="thumb">'+iconOf(it.category)+'</div><div><div class="fileName">'+esc(it.name)+'</div><div class="filePath">'+esc(it.path)+'</div><div class="fileMeta">'+fmtBytes(it.size)+' • '+fmtDate(it.modified)+'</div></div></div>').join('')+'</div>'
+      : '<div class="empty">Koi file select nahi hai. Results me extra copies select karo.</div>');
+  const d1=$('downloadListBtn2'), d2=$('downloadCsvBtn2');
+  if(d1) d1.disabled=!list.length; if(d2) d2.disabled=!list.length;
+}
 function downloadText(filename, text, type){
   const blob = new Blob([text], {type:type || 'text/plain;charset=utf-8'});
   const url = URL.createObjectURL(blob);
@@ -1020,6 +991,24 @@ $('downloadCsvBtn').addEventListener('click', ()=>{
 $('reportBtn').addEventListener('click', ()=>{
   downloadText('storage-report.txt', reportText());
 });
+
+/* ---------- App navigation ---------- */
+document.querySelectorAll('.navBtn').forEach(b=>b.addEventListener('click',()=>{
+  const name=b.dataset.screen;
+  if(name==='results' && !items.length){ showScreen('scan'); return; }
+  if(name==='report'){ if(!items.length){ showScreen('scan'); return; } showScreen('results'); setTab('report'); return; }
+  showScreen(name);
+}));
+document.querySelectorAll('.tabBtn').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+$('bigScanBtn').addEventListener('click',()=>showScreen('scan'));
+$('homeDemoBtn').addEventListener('click',async()=>{ scanFiles(await makeDemoFiles()); });
+$('summaryBtn').addEventListener('click',()=>showScreen('cleanup'));
+$('downloadListBtn2').addEventListener('click',()=>downloadText('cleanup-list.txt',cleanupListText()));
+$('downloadCsvBtn2').addEventListener('click',()=>downloadText('cleanup-list.csv',cleanupCsv(),'text/csv;charset=utf-8'));
+$('backResultsBtn').addEventListener('click',()=>showScreen('results'));
+setTimeout(()=>{ if(document.querySelector('#screen-splash.active')) showScreen('home'); },1500);
+$('screen-splash').addEventListener('click',()=>showScreen('home'));
+
 </script>
 </body>
 </html>
