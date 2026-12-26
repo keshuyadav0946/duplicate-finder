@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Duplicate Finder — Duplicate File Dhoondho</title>
+<meta name="description" content="Local-only duplicate and similar photo finder. No file is uploaded or auto-deleted.">
+<style>
+:root{
+  --bg:#0b1020; --bg2:#111936; --card:rgba(255,255,255,.075); --card2:rgba(255,255,255,.11);
+  --line:rgba(255,255,255,.14); --text:#f5f7ff; --muted:#aeb9d6; --cyan:#22d3ee; --green:#34d399;
+  --amber:#fbbf24; --red:#fb7185; --violet:#a78bfa; --radius:20px;
+  --shadow:0 18px 50px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--text); font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  background:
+    radial-gradient(900px 500px at 15% -10%,rgba(34,211,238,.28),transparent 60%),
+    radial-gradient(800px 500px at 90% 0%,rgba(167,139,250,.25),transparent 60%),
+    linear-gradient(160deg,var(--bg),var(--bg2) 55%,#0a1428);
+  min-height:100vh;
+}
+a{color:var(--cyan)}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 90px}
+header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;margin:8px 0 18px}
+.logo{display:flex;gap:14px;align-items:center}
+.logoMark{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:30px;
+  background:linear-gradient(135deg,var(--cyan),var(--violet));box-shadow:var(--shadow)}
+h1{margin:0;font-size:clamp(28px,5vw,46px);line-height:1.05;letter-spacing:-.02em}
+.sub{color:var(--muted);margin-top:7px;font-size:16px;line-height:1.5;max-width:720px}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);
+  padding:9px 13px;border-radius:999px;color:#dff7ff;font-weight:700;font-size:13px}
+.hero,.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.hero{padding:22px}
+.drop{
+  border:2px dashed rgba(34,211,238,.55);border-radius:18px;padding:28px 18px;text-align:center;
+  background:rgba(34,211,238,.06);transition:.2s;
+}
+.drop.drag{background:rgba(34,211,238,.16);border-color:var(--cyan);transform:scale(1.005)}
+.drop h2{margin:4px 0 8px;font-size:clamp(22px,4vw,32px)}
+.drop p{color:var(--muted);line-height:1.6;margin:0 auto 18px;max-width:760px}
+.btnRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+button,.btn{
+  appearance:none;border:0;border-radius:14px;padding:13px 18px;font:inherit;font-weight:800;cursor:pointer;
+  background:linear-gradient(135deg,var(--cyan),#38bdf8);color:#06202b;transition:.15s;text-decoration:none;display:inline-block;
+}
+button:hover,.btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button.secondary{background:rgba(255,255,255,.12);color:var(--text);border:1px solid var(--line)}
+button.green{background:linear-gradient(135deg,var(--green),#2dd4bf);color:#052e22}
+button.warn{background:linear-gradient(135deg,var(--amber),#fb923c);color:#3a2400}
+button.danger{background:rgba(251,113,133,.16);color:#fecdd3;border:1px solid rgba(251,113,133,.45)}
+button.small{padding:9px 12px;border-radius:11px;font-size:14px}
+input[type=file]{display:none}
+.note{margin-top:16px;border:1px solid rgba(52,211,153,.35);background:rgba(52,211,153,.09);
+  border-radius:16px;padding:14px 16px;line-height:1.65;color:#d1fae5}
+.note.amber{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.09);color:#fef3c7}
+.progressWrap{display:none;margin-top:18px}
+.progressTop{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-bottom:8px}
+.progress{height:14px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden}
+.bar{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:999px;transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.stat{padding:18px}
+.stat .label{color:var(--muted);font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.stat .value{font-size:clamp(25px,4vw,38px);font-weight:900;margin-top:6px;letter-spacing:-.02em}
+.stat .hint{color:var(--muted);font-size:13px;margin-top:5px;line-height:1.45}
+.section{margin-top:18px;padding:20px}
+.sectionHead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.section h2{margin:0;font-size:25px}
+.section .desc{color:var(--muted);line-height:1.55;margin-top:6px;max-width:820px}
+.catRow{display:grid;grid-template-columns:150px 1fr 130px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.catRow:last-child{border-bottom:0}
+.catName{font-weight:800}
+.catBar{height:12px;background:rgba(255,255,255,.09);border-radius:999px;overflow:hidden}
+.catFill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--violet))}
+.catMeta{text-align:right;color:var(--muted);font-size:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+.chip{background:rgba(255,255,255,.09);color:var(--text);border:1px solid var(--line);padding:9px 13px;border-radius:999px;font-size:14px}
+.chip.active{background:var(--cyan);color:#06202b;border-color:transparent}
+.group{border:1px solid var(--line);background:rgba(255,255,255,.055);border-radius:18px;padding:16px;margin:14px 0}
+.groupHead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.groupTitle{font-weight:900;font-size:18px;word-break:break-word}
+.badges{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.badge{font-size:12px;font-weight:900;padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.1);color:#e0f2fe}
+.badge.exact{background:rgba(52,211,153,.16);color:#a7f3d0}
+.badge.similar{background:rgba(167,139,250,.18);color:#ddd6fe}
+.badge.save{background:rgba(251,191,36,.16);color:#fde68a}
+.fileList{display:grid;gap:10px;margin-top:14px}
+.fileItem{display:grid;grid-template-columns:auto 76px 1fr auto;gap:12px;align-items:center;
+  background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:10px}
+.fileItem.keep{border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.07)}
+.fileItem.selected{border-color:rgba(251,191,36,.55)}
+.thumb{width:76px;height:76px;border-radius:13px;object-fit:cover;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:32px;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.fileName{font-weight:850;word-break:break-word;line-height:1.35}
+.filePath{color:var(--muted);font-size:13px;word-break:break-all;line-height:1.45;margin-top:3px}
+.fileMeta{color:var(--muted);font-size:13px;margin-top:5px}
+.keepTag{display:inline-block;margin-top:7px;background:rgba(52,211,153,.18);color:#a7f3d0;
+  padding:5px 8px;border-radius:999px;font-size:12px;font-weight:900}
+.checkWrap{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;white-space:nowrap}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--amber);cursor:pointer}
+table{width:100%;border-collapse:collapse;overflow:hidden}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
+th{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+td{line-height:1.45}
+.empty{border:1px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--muted);line-height:1.6}
+.stickyBar{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:20;width:min(1120px,calc(100% - 24px));
+  background:rgba(10,16,34,.92);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  padding:12px 14px;display:none;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;backdrop-filter:blur(14px)
+}
+.stickyBar.show{display:flex}
+.footer{color:var(--muted);text-align:center;line-height:1.65;margin-top:26px;font-size:14px}
+.hidden{display:none!important}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:#bae6fd;word-break:break-all}
+@media(max-width:850px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .fileItem{grid-template-columns:auto 62px 1fr}
+  .checkWrap{grid-column:1/-1;justify-content:flex-start;padding-left:2px}
+  .thumb{width:62px;height:62px}
+  .catRow{grid-template-columns:105px 1fr 95px}
+  table thead{display:none}
+  table,tr,td{display:block;width:100%}
+  tr{border-bottom:1px solid rgba(255,255,255,.1);padding:8px 0}
+  td{border:0;padding:5px 2px}
+}
+@media(max-width:520px){
+  .wrap{padding:16px 12px 110px}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .stat{padding:14px}
+  .hero,.section{padding:16px}
+  .catRow{grid-template-columns:92px 1fr 82px;font-size:14px}
+  .btnRow button{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="logoMark">🧹</div>
+      <div>
+        <h1>Smart Duplicate Finder</h1>
+        <div class="sub">Duplicate photo, video, audio aur documents dhoondho. Kitni storage bachegi, pehle dekho — delete ka faisla hamesha tumhara.</div>
+      </div>
+    </div>
+    <div class="pill">🔒 100% Local • No Upload • No Auto-Delete</div>
+  </header>
+
+  <section class="hero">
+    <div class="drop" id="dropZone">
+      <div style="font-size:46px">📁</div>
+      <h2>Folder ya files chuno / Choose folder or files</h2>
+      <p>
+        Phone ya laptop se ek folder select karo. Browser sirf wahi files padhega jo tum doge.
+        Koi file internet par upload nahi hogi. / Nothing is uploaded anywhere.
+      </p>
+      <div class="btnRow">
+        <button id="folderBtn" type="button">📂 Folder chuno</button>
+        <button id="filesBtn" type="button" class="secondary">🗂️ Files chuno</button>
+        <button id="demoBtn" type="button" class="secondary">▶ Demo dekho</button>
+      </div>
+      <p style="margin:14px auto 0;font-size:13px">Ya files yahan drag &amp; drop kar do. Bade folder me thoda time lag sakta hai.</p>
+      <input id="folderInput" type="file" webkitdirectory directory multiple>
+      <input id="filesInput" type="file" multiple>
+    </div>
+
+    <div class="note">
+      <b>Privacy pakki:</b> Scan tumhare browser ke andar hota hai. Photo/document kisi server par nahi jata.
+      Ye web version khud koi file delete nahi karta.
+    </div>
+    <div class="note amber">
+      <b>Web version ki limit:</b> Browser ko phone/laptop ki files delete karne ki permission nahi hoti.
+      Isliye yahan tum extra copies select karke <b>Cleanup List download</b> kar sakte ho, phir File Manager/Gallery me jaakar khud delete karna hoga.
+      Android app version me permission ke saath trash/delete milega.
+    </div>
+
+    <div class="progressWrap" id="progressWrap">
+      <div class="progressTop">
+        <span id="progressText">Scan shuru ho raha hai…</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress"><div class="bar" id="progressBar"></div></div>
+      <div class="btnRow" style="justify-content:flex-start;margin-top:12px">
+        <button id="cancelBtn" type="button" class="danger small">Scan roko / Cancel</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="results" class="hidden">
+    <div class="grid">
+      <div class="card stat">
+        <div class="label">Total Files</div>
+        <div class="value" id="statFiles">0</div>
+        <div class="hint" id="statFilesHint">Scan ki gayi files</div>
+      </div>
+      <div class="card stat">
+        <div class="label">Total Size</div>
+        <div class="value" id="statSize">0 B</div>
+        <div class="hint">Chuni hui files ka kul size</div>
+      </div>
+      <div class="card stat">
+        <div class="label">Duplicate Groups</div>
+        <div class="value" id="statGroups">0</div>
+        <div class="hint" id="statGroupsHint">Exact + similar groups</div>
+      </div>
+      <div class="card stat">
+        <div class="label">Storage Bach Sakti Hai</div>
+        <div class="value" id="statRecoverable" style="color:var(--green)">0 B</div>
+        <div class="hint">Har exact group me 1 copy rakhne par estimate</div>
+      </div>
+    </div>
+
+    <section class="card section">
+      <div class="sectionHead">
+        <div>
+          <h2>📊 Storage Report</h2>
+          <div class="desc">Category-wise size. Sabse zyada jagah kahan ja rahi hai, yahan saaf dikhega.</div>
+        </div>
+        <button id="reportBtn" type="button" class="secondary small">Report download karo</button>
+      </div>
+      <div id="categoryReport"></div>
+    </section>
+
+    <section class="card section">
+      <div class="sectionHead">
+        <div>
+          <h2>👯 Duplicate Groups</h2>
+          <div class="desc">
+            <b>Exact duplicate</b> = SHA-256 fingerprint bilkul same, matlab file andar se 100% ek jaisi.
+            <b>Similar photo</b> = dikhne me milti-julti, lekin exact same nahi — inhe khud dekh kar faisla karo.
+            Har group me ek <b>KEEP</b> copy suggest ki hai; extra copies cleanup list ke liye select kar sakte ho.
+          </div>
+        </div>
+        <div class="btnRow" style="justify-content:flex-end">
+          <button id="selectExtraBtn" type="button" class="secondary small">Extra copies select karo</button>
+          <button id="clearSelectBtn" type="button" class="secondary small">Selection saaf karo</button>
+        </div>
+      </div>
+      <div class="filters" id="filters">
+        <button class="chip active" data-filter="all" type="button">Sab / All</button>
+        <button class="chip" data-filter="exact" type="button">Exact Duplicate</button>
+        <button class="chip" data-filter="similar" type="button">Similar Photo</button>
+        <button class="chip" data-filter="photo" type="button">📷 Photo</button>
+        <button class="chip" data-filter="video" type="button">🎬 Video</button>
+        <button class="chip" data-filter="audio" type="button">🎵 Audio</button>
+        <button class="chip" data-filter="document" type="button">📄 Document</button>
+        <button class="chip" data-filter="other" type="button">📦 Other</button>
+      </div>
+      <div id="groups"></div>
+    </section>
+
+    <section class="card section">
+      <div class="sectionHead">
+        <div>
+          <h2>🐘 Sabse Badi Files / Large Files</h2>
+          <div class="desc">Storage khaane wali top files. Duplicate na bhi ho, toh bhi review karne layak hain.</div>
+        </div>
+      </div>
+      <div id="largeFiles"></div>
+    </section>
+  </section>
+
+  <div class="footer">
+    <b>Rule simple hai:</b> System dhoondhega aur dikhayega, delete tum karoge.<br>
+    Scan transparently • Detect accurately • Show clearly • Delete only with permission
+  </div>
+</div>
+
+<div class="stickyBar" id="stickyBar">
+  <div>
+    <b id="selectedSummary">0 files select</b>
+    <div style="color:var(--muted);font-size:13px">Web version delete nahi karega — list download karke khud delete karo.</div>
+  </div>
+  <div class="btnRow">
+    <button id="downloadListBtn" type="button" class="warn">⬇ Cleanup List Download</button>
+    <button id="downloadCsvBtn" type="button" class="secondary">CSV</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ---------- SHA-256 (incremental, taaki badi file bhi memory full kiye bina hash ho) ---------- */
+// SHA256_START
+const SHA256_K = [
+  0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+];
+function rotr(x,n){ return (x>>>n) | (x<<(32-n)); }
+class Sha256 {
+  constructor(){
+    this.h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    this.buf = new Uint8Array(64);
+    this.bufLen = 0;
+    this.total = 0;
+  }
+  _block(block, offset){
+    const w = new Int32Array(64);
+    for(let i=0;i<16;i++){
+      const j = offset + i*4;
+      w[i] = (block[j]<<24) | (block[j+1]<<16) | (block[j+2]<<8) | block[j+3];
+    }
+    for(let i=16;i<64;i++){
+      const s0 = rotr(w[i-15],7) ^ rotr(w[i-15],18) ^ (w[i-15]>>>3);
+      const s1 = rotr(w[i-2],17) ^ rotr(w[i-2],19) ^ (w[i-2]>>>10);
+      w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
+    }
+    let [a,b,c,d,e,f,g,hh] = this.h;
+    for(let i=0;i<64;i++){
+      const S1 = rotr(e,6) ^ rotr(e,11) ^ rotr(e,25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (hh + S1 + ch + SHA256_K[i] + w[i]) | 0;
+      const S0 = rotr(a,2) ^ rotr(a,13) ^ rotr(a,22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) | 0;
+      hh=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;
+    }
+    this.h = [
+      (this.h[0]+a)|0,(this.h[1]+b)|0,(this.h[2]+c)|0,(this.h[3]+d)|0,
+      (this.h[4]+e)|0,(this.h[5]+f)|0,(this.h[6]+g)|0,(this.h[7]+hh)|0
+    ];
+  }
+  update(data){
+    this.total += data.length;
+    let i = 0;
+    if(this.bufLen){
+      const take = Math.min(64 - this.bufLen, data.length);
+      this.buf.set(data.subarray(0,take), this.bufLen);
+      this.bufLen += take; i += take;
+      if(this.bufLen === 64){ this._block(this.buf,0); this.bufLen = 0; }
+    }
+    while(i + 64 <= data.length){ this._block(data,i); i += 64; }
+    if(i < data.length){
+      this.buf.set(data.subarray(i),0);
+      this.bufLen = data.length - i;
+    }
+  }
+  digestHex(){
+    const bitLenHi = Math.floor(this.total / 0x20000000);
+    const bitLenLo = (this.total << 3) >>> 0;
+    const padLen = ((this.bufLen < 56) ? (56 - this.bufLen) : (120 - this.bufLen));
+    const tail = new Uint8Array(padLen + 8);
+    tail[0] = 0x80;
+    const dv = new DataView(tail.buffer);
+    dv.setUint32(padLen, bitLenHi >>> 0);
+    dv.setUint32(padLen + 4, bitLenLo);
+    const savedTotal = this.total;
+    this.update(tail);
+    this.total = savedTotal;
+    return this.h.map(x => (x>>>0).toString(16).padStart(8,'0')).join('');
+  }
+}
+// SHA256_END
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const CATEGORIES = {
+  photo:    {label:'📷 Photo',    ext:['jpg','jpeg','png','gif','webp','bmp','heic','heif','avif','tif','tiff','svg']},
+  video:    {label:'🎬 Video',    ext:['mp4','mov','mkv','avi','webm','3gp','m4v','wmv','flv']},
+  audio:    {label:'🎵 Audio',    ext:['mp3','wav','aac','m4a','ogg','flac','opus','amr']},
+  document: {label:'📄 Document', ext:['pdf','doc','docx','ppt','pptx','xls','xlsx','txt','md','csv','rtf','odt','ods','odp','epub']},
+  other:    {label:'📦 Other',    ext:[]}
+};
+function categoryOf(file){
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  for(const key of Object.keys(CATEGORIES)){
+    if(CATEGORIES[key].ext.includes(ext)) return key;
+  }
+  const t = file.type || '';
+  if(t.startsWith('image/')) return 'photo';
+  if(t.startsWith('video/')) return 'video';
+  if(t.startsWith('audio/')) return 'audio';
+  if(t.startsWith('text/') || t.includes('pdf') || t.includes('document')) return 'document';
+  return 'other';
+}
+function iconOf(cat){ return {photo:'📷',video:'🎬',audio:'🎵',document:'📄',other:'📦'}[cat] || '📦'; }
+function fmtBytes(n){
+  if(!n) return '0 B';
+  const units = ['B','KB','MB','GB','TB'];
+  const i = Math.min(units.length-1, Math.floor(Math.log(n)/Math.log(1024)));
+  const v = n / Math.pow(1024,i);
+  return (i===0 ? n : v.toFixed(v>=100?0:(v>=10?1:2))) + ' ' + units[i];
+}
+function fmtDate(ts){
+  if(!ts) return 'date nahi mili';
+  try{ return new Date(ts).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}); }
+  catch(e){ return new Date(ts).toDateString(); }
+}
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function yieldUI(){ return new Promise(r => setTimeout(r,0)); }
+
+/* ---------- State ---------- */
+let items = [];          // {id,file,name,path,size,category,modified,hash,dhash,url}
+let exactGroups = [];    // {kind:'exact',category,files:[item],keepId,recoverable,hash}
+let similarGroups = [];  // {kind:'similar',category:'photo',files:[item],keepId}
+let selected = new Set();
+let activeFilter = 'all';
+let scanning = false;
+let cancelScan = false;
+let objectUrls = [];
+
+function setProgress(pct, text){
+  $('progressWrap').style.display = 'block';
+  $('progressBar').style.width = Math.max(0,Math.min(100,pct)) + '%';
+  $('progressPct').textContent = Math.round(pct) + '%';
+  if(text) $('progressText').textContent = text;
+}
+function hideProgress(){ $('progressWrap').style.display = 'none'; }
+
+async function sha256OfFile(file, onChunk){
+  const hasher = new Sha256();
+  const CHUNK = 4 * 1024 * 1024;
+  if(file.size === 0){
+    hasher.update(new Uint8Array(0));
+    return hasher.digestHex();
+  }
+  for(let off=0; off<file.size; off+=CHUNK){
+    if(cancelScan) throw new Error('cancelled');
+    const buf = await file.slice(off, Math.min(file.size, off+CHUNK)).arrayBuffer();
+    hasher.update(new Uint8Array(buf));
+    if(onChunk) onChunk(Math.min(file.size, off+CHUNK), file.size);
+  }
+  return hasher.digestHex();
+}
+
+/* dHash: photo ko 9x8 choti grayscale me badal kar, paas wale pixel se bada/chota compare.
+   Resize/crop/halki edit wali photo ka fingerprint paas-paas rehta hai. */
+async function dHashOfImage(file){
+  let bitmap = null, url = null;
+  try{
+    if(window.createImageBitmap){
+      try{ bitmap = await createImageBitmap(file); }catch(e){ bitmap = null; }
+    }
+    let source = bitmap;
+    if(!source){
+      url = URL.createObjectURL(file);
+      source = await new Promise((resolve,reject)=>{
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = 9; canvas.height = 8;
+    const ctx = canvas.getContext('2d', {willReadFrequently:true});
+    ctx.drawImage(source, 0, 0, 9, 8);
+    const data = ctx.getImageData(0,0,9,8).data;
+    const gray = [];
+    for(let i=0;i<data.length;i+=4){
+      gray.push(0.299*data[i] + 0.587*data[i+1] + 0.114*data[i+2]);
+    }
+    let bits = 0n;
+    for(let y=0;y<8;y++){
+      for(let x=0;x<8;x++){
+        bits = (bits << 1n) | (gray[y*9+x] > gray[y*9+x+1] ? 1n : 0n);
+      }
+    }
+    return bits;
+  }catch(e){
+    return null;
+  }finally{
+    if(bitmap && bitmap.close) bitmap.close();
+    if(url) URL.revokeObjectURL(url);
+  }
+}
+function hamming(a,b){
+  let x = a ^ b, count = 0;
+  while(x){ x &= x - 1n; count++; }
+  return count;
+}
+
+function pickKeep(files){
+  // Suggestion: sabse chota path (aksar asli jagah), phir sabse purani date.
+  return [...files].sort((a,b)=>{
+    const pa = a.path.split('/').length, pb = b.path.split('/').length;
+    if(pa !== pb) return pa - pb;
+    if(a.path.length !== b.path.length) return a.path.length - b.path.length;
+    return (a.modified||0) - (b.modified||0);
+  })[0];
+}
+
+async function scanFiles(fileList){
+  if(scanning) return;
+  const files = [...fileList].filter(f => f && typeof f.size === 'number');
+  if(!files.length){ alert('Koi file nahi mili. Folder ya files dobara chuno.'); return; }
+
+  scanning = true; cancelScan = false;
+  $('cancelBtn').disabled = false;
+  objectUrls.forEach(u => URL.revokeObjectURL(u));
+  objectUrls = [];
+  items = []; exactGroups = []; similarGroups = []; selected = new Set();
+
+  try{
+    // Step 1: metadata
+    setProgress(2, files.length + ' files mili. List ban rahi hai…');
+    items = files.map((file,i)=>({
+      id:i,
+      file,
+      name:file.name,
+      path:file.webkitRelativePath || file.name,
+      size:file.size,
+      category:categoryOf(file),
+      modified:file.lastModified || 0,
+      hash:null,
+      dhash:null,
+      url:null
+    }));
+
+    // Step 2: same-size wali files hi exact duplicate ho sakti hain — sirf unhi ko hash karo (tez + battery bachat)
+    const bySize = new Map();
+    for(const it of items){
+      if(!bySize.has(it.size)) bySize.set(it.size, []);
+      bySize.get(it.size).push(it);
+    }
+    const candidates = items.filter(it => bySize.get(it.size).length > 1);
+    let done = 0;
+    for(const it of candidates){
+      if(cancelScan) throw new Error('cancelled');
+      setProgress(5 + (done/Math.max(1,candidates.length))*55,
+        'Fingerprint (SHA-256) ban raha hai: ' + it.name + '  (' + (done+1) + '/' + candidates.length + ')');
+      try{ it.hash = await sha256OfFile(it.file); }
+      catch(e){ if(e.message==='cancelled') throw e; it.hash = null; }
+      done++;
+      if(done % 3 === 0) await yieldUI();
+    }
+
+    // Step 3: exact groups
+    const byHash = new Map();
+    for(const it of items){
+      if(!it.hash) continue;
+      if(!byHash.has(it.hash)) byHash.set(it.hash, []);
+      byHash.get(it.hash).push(it);
+    }
+    exactGroups = [...byHash.entries()]
+      .filter(([,group]) => group.length > 1)
+      .map(([hash,group])=>{
+        const keep = pickKeep(group);
+        return {
+          kind:'exact',
+          category:group[0].category,
+          files:[...group].sort((a,b)=>a.path.localeCompare(b.path)),
+          keepId:keep.id,
+          hash,
+          recoverable:group[0].size * (group.length - 1)
+        };
+      })
+      .sort((a,b)=>b.recoverable - a.recoverable);
+
+    // Step 4: similar photos (dHash)
+    const photos = items.filter(it => it.category === 'photo' && it.size > 0);
+    let pDone = 0;
+    for(const it of photos){
+      if(cancelScan) throw new Error('cancelled');
+      setProgress(62 + (pDone/Math.max(1,photos.length))*30,
+        'Similar photo check ho rahi hai: ' + it.name + '  (' + (pDone+1) + '/' + photos.length + ')');
+      it.dhash = await dHashOfImage(it.file);
+      pDone++;
+      if(pDone % 4 === 0) await yieldUI();
+    }
+    const hashedPhotos = photos.filter(it => it.dhash !== null);
+    const parent = new Map(hashedPhotos.map(it => [it.id, it.id]));
+    const find = x => { while(parent.get(x) !== x){ parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };
+    const union = (a,b)=>{ const ra=find(a), rb=find(b); if(ra!==rb) parent.set(ra,rb); };
+    for(let i=0;i<hashedPhotos.length;i++){
+      for(let j=i+1;j<hashedPhotos.length;j++){
+        if(hamming(hashedPhotos[i].dhash, hashedPhotos[j].dhash) <= 5){
+          union(hashedPhotos[i].id, hashedPhotos[j].id);
+        }
+      }
+      if(i % 40 === 0) await yieldUI();
+    }
+    const simMap = new Map();
+    for(const it of hashedPhotos){
+      const root = find(it.id);
+      if(!simMap.has(root)) simMap.set(root, []);
+      simMap.get(root).push(it);
+    }
+    similarGroups = [...simMap.values()]
+      .filter(group => group.length > 1)
+      // Jo group pehle se pura exact duplicate hai, use dobara similar me mat dikhao
+      .filter(group => !(group.every(it => it.hash) && new Set(group.map(it=>it.hash)).size === 1))
+      .map(group=>{
+        const keep = pickKeep(group);
+        return {
+          kind:'similar',
+          category:'photo',
+          files:[...group].sort((a,b)=>b.size-a.size),
+          keepId:keep.id,
+          recoverable:0
+        };
+      })
+      .sort((a,b)=>b.files.length - a.files.length);
+
+    // Previews sirf duplicate/similar photo ke liye (memory bachat)
+    const previewIds = new Set();
+    [...exactGroups, ...similarGroups].forEach(g => g.files.forEach(it => {
+      if(it.category === 'photo') previewIds.add(it.id);
+    }));
+    for(const it of items){
+      if(previewIds.has(it.id)){
+        try{ it.url = URL.createObjectURL(it.file); objectUrls.push(it.url); }catch(e){ it.url = null; }
+      }
+    }
+
+    // Extra exact copies pehle se select (sirf list ke liye — delete kabhi auto nahi hoga)
+    exactGroups.forEach(g => g.files.forEach(it => {
+      if(it.id !== g.keepId) selected.add(it.id);
+    }));
+
+    setProgress(100, 'Scan pura ho gaya ✅');
+    renderAll();
+    $('results').classList.remove('hidden');
+    $('results').scrollIntoView({behavior:'smooth', block:'start'});
+  }catch(e){
+    if(e.message === 'cancelled'){
+      setProgress(0, 'Scan rok diya gaya. Dobara folder chuno jab ready ho.');
+    }else{
+      console.error(e);
+      setProgress(0, 'Kuch gadbad ho gayi: ' + e.message);
+    }
+  }finally{
+    scanning = false;
+    $('cancelBtn').disabled = true;
+    setTimeout(()=>{ if(!scanning) hideProgress(); }, 1600);
+  }
+}
+
+function totals(){
+  const totalSize = items.reduce((s,it)=>s+it.size,0);
+  const recoverable = exactGroups.reduce((s,g)=>s+g.recoverable,0);
+  const extraCopies = exactGroups.reduce((s,g)=>s+(g.files.length-1),0);
+  return {totalSize, recoverable, extraCopies};
+}
+
+function renderAll(){
+  const {totalSize, recoverable, extraCopies} = totals();
+  $('statFiles').textContent = items.length.toLocaleString('en-IN');
+  $('statFilesHint').textContent = extraCopies + ' extra exact copies mili';
+  $('statSize').textContent = fmtBytes(totalSize);
+  $('statGroups').textContent = (exactGroups.length + similarGroups.length).toLocaleString('en-IN');
+  $('statGroupsHint').textContent = exactGroups.length + ' exact + ' + similarGroups.length + ' similar photo groups';
+  $('statRecoverable').textContent = fmtBytes(recoverable);
+  renderCategoryReport(totalSize);
+  renderGroups();
+  renderLargeFiles();
+  renderSelectionBar();
+}
+
+function renderCategoryReport(totalSize){
+  const rows = Object.keys(CATEGORIES).map(key=>{
+    const list = items.filter(it=>it.category===key);
+    const size = list.reduce((s,it)=>s+it.size,0);
+    const pct = totalSize ? (size/totalSize)*100 : 0;
+    return {key,label:CATEGORIES[key].label,count:list.length,size,pct};
+  }).sort((a,b)=>b.size-a.size);
+
+  $('categoryReport').innerHTML = rows.map(r=>`
+    <div class="catRow">
+      <div class="catName">${r.label}</div>
+      <div class="catBar"><div class="catFill" style="width:${r.pct.toFixed(1)}%"></div></div>
+      <div class="catMeta"><b style="color:var(--text)">${fmtBytes(r.size)}</b><br>${r.count} files • ${r.pct.toFixed(1)}%</div>
+    </div>`).join('');
+}
+
+function groupMatches(g){
+  if(activeFilter === 'all') return true;
+  if(activeFilter === 'exact' || activeFilter === 'similar') return g.kind === activeFilter;
+  return g.category === activeFilter;
+}
+
+function fileItemHtml(it, group){
+  const isKeep = it.id === group.keepId;
+  const isSel = selected.has(it.id);
+  const thumb = (it.category==='photo' && it.url)
+    ? `<div class="thumb"><img src="${it.url}" alt=""></div>`
+    : `<div class="thumb">${iconOf(it.category)}</div>`;
+  return `
+  <div class="fileItem ${isKeep?'keep':''} ${isSel?'selected':''}" data-file-row="${it.id}">
+    <input type="checkbox" data-select="${it.id}" ${isSel?'checked':''} aria-label="Cleanup list me daalo">
+    ${thumb}
+    <div>
+      <div class="fileName">${esc(it.name)}</div>
+      <div class="filePath">${esc(it.path)}</div>
+      <div class="fileMeta">${fmtBytes(it.size)} • ${fmtDate(it.modified)} • ${CATEGORIES[it.category].label}</div>
+      ${isKeep ? '<span class="keepTag">✅ KEEP — ye copy rakhna behtar hai</span>' : ''}
+    </div>
+    <label class="checkWrap">
+      <span>${isSel ? 'List me hai' : 'Cleanup list'}</span>
+    </label>
+  </div>`;
+}
+
+function renderGroups(){
+  const all = [...exactGroups, ...similarGroups].filter(groupMatches);
+  if(!all.length){
+    $('groups').innerHTML = `<div class="empty">
+      Is filter me koi duplicate group nahi mila 🎉<br>
+      ${exactGroups.length+similarGroups.length===0
+        ? 'Matlab chuni hui files me exact duplicate nahi hai. Storage pehle se saaf hai!'
+        : 'Doosra filter try karo.'}
+    </div>`;
+    return;
+  }
+  $('groups').innerHTML = all.map((g,idx)=>{
+    const total = g.files.reduce((s,it)=>s+it.size,0);
+    const title = g.kind==='exact'
+      ? esc(g.files[0].name)
+      : 'Milti-julti photos / Similar photos';
+    return `
+    <article class="group">
+      <div class="groupHead">
+        <div>
+          <div class="groupTitle">${idx+1}. ${title}</div>
+          <div class="badges">
+            <span class="badge ${g.kind}">${g.kind==='exact' ? '✅ EXACT DUPLICATE' : '👀 SIMILAR PHOTO — khud dekho'}</span>
+            <span class="badge">${CATEGORIES[g.category].label}</span>
+            <span class="badge">${g.files.length} copies</span>
+            <span class="badge">Kul ${fmtBytes(total)}</span>
+            ${g.kind==='exact' ? `<span class="badge save">💾 ${fmtBytes(g.recoverable)} bach sakta hai</span>` : ''}
+          </div>
+          ${g.kind==='exact' ? `<div class="mono" style="margin-top:8px">SHA-256: ${esc(g.hash)}</div>` : ''}
+        </div>
+      </div>
+      <div class="fileList">
+        ${g.files.map(it=>fileItemHtml(it,g)).join('')}
+      </div>
+    </article>`;
+  }).join('');
+
+  document.querySelectorAll('[data-select]').forEach(cb=>{
+    cb.addEventListener('change', ()=>{
+      const id = Number(cb.dataset.select);
+      if(cb.checked) selected.add(id); else selected.delete(id);
+      const row = document.querySelector(`[data-file-row="${id}"]`);
+      if(row) row.classList.toggle('selected', cb.checked);
+      renderSelectionBar();
+    });
+  });
+}
+
+function renderLargeFiles(){
+  const large = [...items].sort((a,b)=>b.size-a.size).slice(0,20);
+  if(!large.length){
+    $('largeFiles').innerHTML = '<div class="empty">Koi file nahi mili.</div>';
+    return;
+  }
+  $('largeFiles').innerHTML = `
+    <table>
+      <thead><tr><th>#</th><th>File</th><th>Category</th><th>Size</th><th>Date</th></tr></thead>
+      <tbody>
+        ${large.map((it,i)=>`
+          <tr>
+            <td>${i+1}</td>
+            <td><b>${esc(it.name)}</b><div class="filePath">${esc(it.path)}</div></td>
+            <td>${CATEGORIES[it.category].label}</td>
+            <td><b>${fmtBytes(it.size)}</b></td>
+            <td>${fmtDate(it.modified)}</td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+function selectedItems(){
+  return items.filter(it=>selected.has(it.id)).sort((a,b)=>b.size-a.size);
+}
+function renderSelectionBar(){
+  const list = selectedItems();
+  const size = list.reduce((s,it)=>s+it.size,0);
+  $('selectedSummary').textContent =
+    list.length + ' files select • ' + fmtBytes(size) + ' jagah khaali ho sakti hai';
+  $('stickyBar').classList.toggle('show', items.length > 0);
+  $('downloadListBtn').disabled = list.length === 0;
+  $('downloadCsvBtn').disabled = list.length === 0;
+}
+
+function downloadText(filename, text, type){
+  const blob = new Blob([text], {type:type || 'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+function cleanupListText(){
+  const list = selectedItems();
+  const size = list.reduce((s,it)=>s+it.size,0);
+  const lines = [
+    'SMART DUPLICATE FINDER — CLEANUP LIST',
+    'Date: ' + new Date().toLocaleString('en-IN'),
+    'Select ki gayi files: ' + list.length,
+    'Kul size: ' + fmtBytes(size),
+    '',
+    'IMPORTANT: Ye list sirf salah hai. Delete karne se pehle har file khud check karo.',
+    'Web version ne kuch delete nahi kiya hai. File Manager / Gallery me jaakar khud delete karo.',
+    'Har duplicate group me ek KEEP copy rakho.',
+    '',
+    '------------------------------------------------------------'
+  ];
+  list.forEach((it,i)=>{
+    lines.push((i+1) + '. ' + it.path);
+    lines.push('   Size: ' + fmtBytes(it.size) + ' | Category: ' + CATEGORIES[it.category].label + ' | Date: ' + fmtDate(it.modified));
+    if(it.hash) lines.push('   SHA-256: ' + it.hash);
+  });
+  return lines.join('\n');
+}
+function cleanupCsv(){
+  const q = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
+  const rows = [['Path','Name','Category','Size Bytes','Size','Modified','SHA-256']];
+  selectedItems().forEach(it=>{
+    rows.push([it.path,it.name,it.category,it.size,fmtBytes(it.size),
+      it.modified ? new Date(it.modified).toISOString() : '', it.hash || '']);
+  });
+  return rows.map(r=>r.map(q).join(',')).join('\n');
+}
+function reportText(){
+  const {totalSize,recoverable,extraCopies} = totals();
+  const lines = [
+    'SMART DUPLICATE FINDER — STORAGE REPORT',
+    'Date: ' + new Date().toLocaleString('en-IN'),
+    '',
+    'Total files: ' + items.length,
+    'Total size: ' + fmtBytes(totalSize),
+    'Exact duplicate groups: ' + exactGroups.length,
+    'Extra exact copies: ' + extraCopies,
+    'Similar photo groups: ' + similarGroups.length,
+    'Storage bach sakti hai (estimate): ' + fmtBytes(recoverable),
+    '',
+    'Category-wise:'
+  ];
+  Object.keys(CATEGORIES).forEach(key=>{
+    const list = items.filter(it=>it.category===key);
+    const size = list.reduce((s,it)=>s+it.size,0);
+    lines.push('- ' + CATEGORIES[key].label + ': ' + list.length + ' files, ' + fmtBytes(size));
+  });
+  lines.push('', 'Sabse badi files:');
+  [...items].sort((a,b)=>b.size-a.size).slice(0,20).forEach((it,i)=>{
+    lines.push((i+1) + '. ' + it.path + ' — ' + fmtBytes(it.size));
+  });
+  lines.push('', 'Note: Scan local browser me hua. Koi file upload ya auto-delete nahi hui.');
+  return lines.join('\n');
+}
+
+/* ---------- Demo data (bina file diye samajhne ke liye) ---------- */
+async function makeDemoFiles(){
+  const files = [];
+  const add = (name, content, type) => {
+    const f = new File([content], name, {type:type||'text/plain', lastModified:Date.now()-Math.random()*86400000*30});
+    files.push(f);
+  };
+  const notes = 'Ye mere class notes hain. '.repeat(400);
+  add('Class-Notes.txt', notes);
+  add('Class-Notes (1).txt', notes);
+  add('Class-Notes-copy.txt', notes);
+  add('Resume.pdf', '%PDF-DEMO-' + 'resume-data '.repeat(900), 'application/pdf');
+  add('Resume-final.pdf', '%PDF-DEMO-' + 'resume-data '.repeat(900), 'application/pdf');
+  add('Song.mp3', 'audio-demo '.repeat(5000), 'audio/mpeg');
+  add('Song-download.mp3', 'audio-demo '.repeat(5000), 'audio/mpeg');
+  add('Unique-Project.zip', 'alag-file '.repeat(3000), 'application/zip');
+
+  // Do ek-jaisi aur ek milti-julti photo canvas se banao
+  const makePhoto = async (name, sunX, quality) => {
+    const c = document.createElement('canvas'); c.width = 320; c.height = 220;
+    const x = c.getContext('2d');
+    const grad = x.createLinearGradient(0,0,0,220);
+    grad.addColorStop(0,'#38bdf8'); grad.addColorStop(.65,'#bae6fd'); grad.addColorStop(.66,'#22c55e'); grad.addColorStop(1,'#15803d');
+    x.fillStyle = grad; x.fillRect(0,0,320,220);
+    x.fillStyle = '#fde047'; x.beginPath(); x.arc(sunX,48,28,0,Math.PI*2); x.fill();
+    x.fillStyle = '#166534';
+    x.beginPath(); x.moveTo(0,170); x.lineTo(90,95); x.lineTo(180,170); x.closePath(); x.fill();
+    x.beginPath(); x.moveTo(130,175); x.lineTo(235,85); x.lineTo(320,175); x.closePath(); x.fill();
+    const blob = await new Promise(r=>c.toBlob(r,'image/jpeg',quality));
+    files.push(new File([blob], name, {type:'image/jpeg', lastModified:Date.now()-86400000*5}));
+  };
+  await makePhoto('Mountain.jpg', 262, .92);
+  // Exact copy: wahi blob dobara
+  const firstPhoto = files[files.length-1];
+  files.push(new File([firstPhoto], 'Mountain (1).jpg', {type:'image/jpeg', lastModified:Date.now()-86400000*2}));
+  await makePhoto('Mountain-small.jpg', 258, .55);
+  return files;
+}
+
+/* ---------- Events ---------- */
+$('folderBtn').addEventListener('click', ()=>$('folderInput').click());
+$('filesBtn').addEventListener('click', ()=>$('filesInput').click());
+$('folderInput').addEventListener('change', e=>{ scanFiles(e.target.files); e.target.value=''; });
+$('filesInput').addEventListener('change', e=>{ scanFiles(e.target.files); e.target.value=''; });
+$('demoBtn').addEventListener('click', async ()=>{
+  const files = await makeDemoFiles();
+  scanFiles(files);
+});
+$('cancelBtn').addEventListener('click', ()=>{ cancelScan = true; });
+
+const drop = $('dropZone');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{
+  e.preventDefault(); drop.classList.add('drag');
+}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{
+  e.preventDefault(); drop.classList.remove('drag');
+}));
+drop.addEventListener('drop', async e=>{
+  const dt = e.dataTransfer;
+  const entries = [...(dt.items || [])]
+    .map(item => item.webkitGetAsEntry ? item.webkitGetAsEntry() : null)
+    .filter(Boolean);
+  if(entries.length && entries.some(en=>en.isDirectory)){
+    const collected = [];
+    const walk = entry => new Promise(resolve=>{
+      if(entry.isFile){
+        entry.file(f=>{ 
+          try{ Object.defineProperty(f,'webkitRelativePath',{value:entry.fullPath.replace(/^\//,'')}); }catch(err){}
+          collected.push(f); resolve();
+        }, ()=>resolve());
+      }else if(entry.isDirectory){
+        const reader = entry.createReader();
+        const readAll = () => reader.readEntries(async batch=>{
+          if(!batch.length){ resolve(); return; }
+          for(const child of batch) await walk(child);
+          readAll();
+        }, ()=>resolve());
+        readAll();
+      }else resolve();
+    });
+    for(const en of entries) await walk(en);
+    scanFiles(collected);
+  }else{
+    scanFiles(dt.files);
+  }
+});
+
+$('filters').addEventListener('click', e=>{
+  const btn = e.target.closest('[data-filter]');
+  if(!btn) return;
+  activeFilter = btn.dataset.filter;
+  document.querySelectorAll('#filters .chip').forEach(c=>c.classList.toggle('active', c===btn));
+  renderGroups();
+});
+$('selectExtraBtn').addEventListener('click', ()=>{
+  exactGroups.forEach(g=>g.files.forEach(it=>{
+    if(it.id !== g.keepId) selected.add(it.id);
+  }));
+  renderGroups(); renderSelectionBar();
+});
+$('clearSelectBtn').addEventListener('click', ()=>{
+  selected.clear();
+  renderGroups(); renderSelectionBar();
+});
+$('downloadListBtn').addEventListener('click', ()=>{
+  downloadText('cleanup-list.txt', cleanupListText());
+});
+$('downloadCsvBtn').addEventListener('click', ()=>{
+  downloadText('cleanup-list.csv', cleanupCsv(), 'text/csv;charset=utf-8');
+});
+$('reportBtn').addEventListener('click', ()=>{
+  downloadText('storage-report.txt', reportText());
+});
+</script>
+</body>
+</html>
