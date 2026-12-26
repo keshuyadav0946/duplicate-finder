@@ -213,6 +213,17 @@ td{line-height:1.45}
       </div>
     </div>
 
+    <section class="card section" id="scanSummaryCard">
+      <div class="sectionHead"><div>
+        <h2>🔍 Scan Summary — kya check hua</h2>
+        <div class="desc" id="scanSummary">Scan ke baad yahan pura hisaab dikhega.</div>
+      </div></div>
+      <div class="note" style="margin-top:0">
+        <b>Exact copy</b> matlab file andar se 100% same (fingerprint same).<br>
+        <b>Milti-julti photo</b> matlab dikhne me ek jaisi, lekin size/quality/crop alag ho sakta hai — ye exact copy nahi hoti, isliye khud dekh kar faisla karo. Similarity % jitna zyada, photo utni zyada milti-julti.
+      </div>
+    </section>
+
     <section class="card section">
       <div class="sectionHead">
         <div>
@@ -409,6 +420,7 @@ let activeFilter = 'all';
 let scanning = false;
 let cancelScan = false;
 let objectUrls = [];
+let scanStats = {files:0,photos:0,hashed:0,similarChecked:0,decodeFailed:0,exactCandidates:0};
 
 function setProgress(pct, text){
   $('progressWrap').style.display = 'block';
@@ -467,7 +479,9 @@ async function dHashOfImage(file){
         bits = (bits << 1n) | (gray[y*9+x] > gray[y*9+x+1] ? 1n : 0n);
       }
     }
-    return bits;
+    const w = source.naturalWidth || source.width || 0;
+    const h = source.naturalHeight || source.height || 0;
+    return {bits, width:w, height:h};
   }catch(e){
     return null;
   }finally{
@@ -501,6 +515,7 @@ async function scanFiles(fileList){
   objectUrls.forEach(u => URL.revokeObjectURL(u));
   objectUrls = [];
   items = []; exactGroups = []; similarGroups = []; selected = new Set();
+  scanStats = {files:files.length,photos:0,hashed:0,similarChecked:0,decodeFailed:0,exactCandidates:0};
 
   try{
     // Step 1: metadata
@@ -515,6 +530,7 @@ async function scanFiles(fileList){
       modified:file.lastModified || 0,
       hash:null,
       dhash:null,
+      width:0,height:0,decodeFailed:false,
       url:null
     }));
 
@@ -525,6 +541,7 @@ async function scanFiles(fileList){
       bySize.get(it.size).push(it);
     }
     const candidates = items.filter(it => bySize.get(it.size).length > 1);
+    scanStats.exactCandidates = candidates.length;
     let done = 0;
     for(const it of candidates){
       if(cancelScan) throw new Error('cancelled');
@@ -560,33 +577,62 @@ async function scanFiles(fileList){
 
     // Step 4: similar photos (dHash)
     const photos = items.filter(it => it.category === 'photo' && it.size > 0);
+    scanStats.photos = photos.length;
     let pDone = 0;
     for(const it of photos){
       if(cancelScan) throw new Error('cancelled');
       setProgress(62 + (pDone/Math.max(1,photos.length))*30,
         'Similar photo check ho rahi hai: ' + it.name + '  (' + (pDone+1) + '/' + photos.length + ')');
-      it.dhash = await dHashOfImage(it.file);
+      const dh = await dHashOfImage(it.file);
+      if(dh){ it.dhash = dh.bits; it.width = dh.width; it.height = dh.height; scanStats.hashed++; }
+      else { it.decodeFailed = true; scanStats.decodeFailed++; }
       pDone++;
       if(pDone % 4 === 0) await yieldUI();
     }
     const hashedPhotos = photos.filter(it => it.dhash !== null);
-    const parent = new Map(hashedPhotos.map(it => [it.id, it.id]));
+    scanStats.similarChecked = hashedPhotos.length;
+    const parent = new Map(photos.map(it => [it.id, it.id]));
     const find = x => { while(parent.get(x) !== x){ parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };
     const union = (a,b)=>{ const ra=find(a), rb=find(b); if(ra!==rb) parent.set(ra,rb); };
-    for(let i=0;i<hashedPhotos.length;i++){
-      for(let j=i+1;j<hashedPhotos.length;j++){
-        if(hamming(hashedPhotos[i].dhash, hashedPhotos[j].dhash) <= 5){
-          union(hashedPhotos[i].id, hashedPhotos[j].id);
+    const pairSim = new Map();
+    const baseName = n => n.toLowerCase().replace(/\.[^.]+$/,'').replace(/\s*\(\d+\)\s*$/,'').replace(/[ _\-]+(copy|final|edited|edit|small|compressed|whatsapp)$/,'').replace(/[^a-z0-9]/g,'');
+    for(let i=0;i<photos.length;i++){
+      for(let j=i+1;j<photos.length;j++){
+        const A=photos[i], B=photos[j];
+        let sim = null;
+        if(A.dhash !== null && B.dhash !== null){
+          const dist = hamming(A.dhash, B.dhash);
+          if(dist <= 10) sim = Math.round((1 - dist/64) * 100);
+          // same dimensions + size paas-paas + halki similarity = milti-julti
+          if(sim === null && A.width && A.width===B.width && A.height===B.height){
+            const ratio = Math.min(A.size,B.size)/Math.max(A.size,B.size);
+            if(ratio > 0.55 && dist <= 16) sim = Math.round((1 - dist/64) * 100);
+          }
         }
+        // decode fail (HEIC aadi) fallback: naam + size paas-paas
+        if(sim === null && (A.decodeFailed || B.decodeFailed)){
+          const ratio = Math.min(A.size,B.size)/Math.max(A.size,B.size);
+          const sameBase = baseName(A.name) && baseName(A.name) === baseName(B.name);
+          if((sameBase && ratio > 0.4) || ratio > 0.97) sim = sameBase ? 80 : 70;
+        }
+        if(sim !== null){ union(A.id,B.id); pairSim.set(A.id+'-'+B.id, sim); }
       }
       if(i % 40 === 0) await yieldUI();
     }
     const simMap = new Map();
-    for(const it of hashedPhotos){
+    for(const it of photos){
       const root = find(it.id);
       if(!simMap.has(root)) simMap.set(root, []);
       simMap.get(root).push(it);
     }
+    const groupSimilarity = group => {
+      let best = 0;
+      for(let i=0;i<group.length;i++) for(let j=i+1;j<group.length;j++){
+        const v = pairSim.get(group[i].id+'-'+group[j].id) || pairSim.get(group[j].id+'-'+group[i].id) || 0;
+        if(v>best) best=v;
+      }
+      return best;
+    };
     similarGroups = [...simMap.values()]
       .filter(group => group.length > 1)
       // Jo group pehle se pura exact duplicate hai, use dobara similar me mat dikhao
@@ -598,6 +644,7 @@ async function scanFiles(fileList){
           category:'photo',
           files:[...group].sort((a,b)=>b.size-a.size),
           keepId:keep.id,
+          similarity:groupSimilarity(group),
           recoverable:0
         };
       })
@@ -652,6 +699,12 @@ function renderAll(){
   $('statGroups').textContent = (exactGroups.length + similarGroups.length).toLocaleString('en-IN');
   $('statGroupsHint').textContent = exactGroups.length + ' exact + ' + similarGroups.length + ' similar photo groups';
   $('statRecoverable').textContent = fmtBytes(recoverable);
+  $('scanSummary').innerHTML =
+    '<b>' + scanStats.files + '</b> files mili • <b>' + scanStats.photos + '</b> photos • ' +
+    '<b>' + scanStats.exactCandidates + '</b> files exact-copy check hui • ' +
+    '<b>' + scanStats.similarChecked + '</b> photos milti-julti check hui' +
+    (scanStats.decodeFailed ? ' • <b>' + scanStats.decodeFailed + '</b> photo browser khol nahi paya (HEIC jaisi ho sakti hai), unhe naam+size se check kiya' : '') +
+    '<br>Result: <b>' + exactGroups.length + '</b> exact-copy groups, <b>' + similarGroups.length + '</b> milti-julti photo groups.';
   renderCategoryReport(totalSize);
   renderGroups();
   renderLargeFiles();
@@ -693,7 +746,7 @@ function fileItemHtml(it, group){
     <div>
       <div class="fileName">${esc(it.name)}</div>
       <div class="filePath">${esc(it.path)}</div>
-      <div class="fileMeta">${fmtBytes(it.size)} • ${fmtDate(it.modified)} • ${CATEGORIES[it.category].label}</div>
+      <div class="fileMeta">${fmtBytes(it.size)} • ${fmtDate(it.modified)} • ${CATEGORIES[it.category].label}${it.width ? ' • ' + it.width + '×' + it.height : ''}${it.decodeFailed ? ' • ⚠️ browser photo khol nahi paya, naam+size se check hua' : ''}</div>
       ${isKeep ? '<span class="keepTag">✅ KEEP — ye copy rakhna behtar hai</span>' : ''}
     </div>
     <label class="checkWrap">
@@ -708,7 +761,7 @@ function renderGroups(){
     $('groups').innerHTML = `<div class="empty">
       Is filter me koi duplicate group nahi mila 🎉<br>
       ${exactGroups.length+similarGroups.length===0
-        ? 'Matlab chuni hui files me exact duplicate nahi hai. Storage pehle se saaf hai!'
+        ? 'Upar Scan Summary dekho — kitni files/photos check hui. Agar photos milti-julti thi lekin exact copy nahi, toh woh SIMILAR group me aani chahiye. Kuch na mile toh folder me wohi photo dobara daal kar test karo, ya doosra folder chuno jisme copies hon.'
         : 'Doosra filter try karo.'}
     </div>`;
     return;
@@ -724,7 +777,7 @@ function renderGroups(){
         <div>
           <div class="groupTitle">${idx+1}. ${title}</div>
           <div class="badges">
-            <span class="badge ${g.kind}">${g.kind==='exact' ? '✅ EXACT DUPLICATE' : '👀 SIMILAR PHOTO — khud dekho'}</span>
+            <span class="badge ${g.kind}">${g.kind==='exact' ? '✅ EXACT COPY — 100% same' : '👀 MILTI-JULTI PHOTO' + (g.similarity ? ' — lagbhag ' + g.similarity + '% similar' : '') + ' — khud dekho'}</span>
             <span class="badge">${CATEGORIES[g.category].label}</span>
             <span class="badge">${g.files.length} copies</span>
             <span class="badge">Kul ${fmtBytes(total)}</span>
@@ -835,6 +888,8 @@ function reportText(){
     'Exact duplicate groups: ' + exactGroups.length,
     'Extra exact copies: ' + extraCopies,
     'Similar photo groups: ' + similarGroups.length,
+    'Photos checked for similarity: ' + scanStats.similarChecked + ' / ' + scanStats.photos,
+    'Photos browser could not open: ' + scanStats.decodeFailed,
     'Storage bach sakti hai (estimate): ' + fmtBytes(recoverable),
     '',
     'Category-wise:'
