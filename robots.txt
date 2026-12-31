@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://keshuyadav0946.github.io/duplicate-finder/sitemap.xml
